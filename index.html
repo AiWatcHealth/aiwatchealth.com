@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AiWatcHealth — AI that watches over your health</title>
+<meta name="description" content="AiWatcHealth turns your smartwatch data into clear, personal health insights with on-device AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1014; --bg2:#10171d; --card:#141d24; --line:#22303a;
+    --text:#e8eef2; --muted:#8a9aa6; --accent:#3ee6b4; --accent2:#ff6b5e; --amber:#ffc65c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  section{padding:110px 0}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+  .btn-primary{background:var(--accent);color:#06231a}
+  .btn-primary:hover{transform:translateY(-2px);background:#62f0c6}
+  .btn-ghost{border-color:var(--line);color:var(--text);background:transparent}
+  .btn-ghost:hover{border-color:var(--accent)}
+
+  /* NAV */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(11,16,20,.85);backdrop-filter:blur(12px);border-color:var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:1.35rem;font-weight:600}
+  .logo b{color:var(--accent);font-weight:600}
+  .nav-links{display:flex;gap:32px;font-size:.92rem;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .burger{display:none;background:none;border:0;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;align-items:center;padding-top:72px;position:relative}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at 75% 45%,rgba(62,230,180,.12),transparent 70%),radial-gradient(500px 300px at 10% 90%,rgba(255,107,94,.07),transparent 70%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;position:relative}
+  .hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);margin:18px 0 22px}
+  .hero h1 em{font-style:italic;color:var(--accent)}
+  .hero p.lead{font-size:1.15rem;color:var(--muted);max-width:520px;margin-bottom:34px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  .trust{margin-top:44px;display:flex;gap:28px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
+  .trust span::before{content:"✓ ";color:var(--accent)}
+
+  /* WATCH */
+  .watch-stage{display:flex;justify-content:center;position:relative}
+  .strap{width:150px;height:110px;background:linear-gradient(#1b252d,#131b21);border-radius:22px;margin:0 auto}
+  .watch{width:290px}
+  .watch-body{width:290px;height:340px;border-radius:72px;background:linear-gradient(145deg,#2a3640,#11181e);padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+  .crown{position:absolute;right:-12px;top:96px;width:12px;height:52px;border-radius:0 6px 6px 0;background:#2a3640}
+  .screen{width:100%;height:100%;border-radius:60px;background:#000;padding:30px 26px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .scr-top{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+  .bpm{display:flex;align-items:baseline;gap:8px}
+  .bpm-val{font-family:"JetBrains Mono",monospace;font-size:3.6rem;font-weight:500;line-height:1}
+  .bpm-unit{color:var(--accent2);font-size:.85rem}
+  .heart{color:var(--accent2);display:inline-block;animation:beat 1s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+  #ecg{width:100%;height:70px}
+  .scr-insight{background:rgba(62,230,180,.1);border:1px solid rgba(62,230,180,.3);border-radius:14px;padding:9px 12px;font-size:.74rem;color:#bff7e6;min-height:52px;transition:opacity .4s}
+  .float-card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.8rem;box-shadow:0 20px 40px rgba(0,0,0,.4);animation:float 6s ease-in-out infinite}
+  .float-card strong{display:block;font-family:"JetBrains Mono",monospace;font-size:1.1rem}
+  .fc1{left:-10px;top:60px}.fc2{right:-20px;bottom:110px;animation-delay:-3s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  /* FEATURES */
+  .sec-head{max-width:640px;margin-bottom:60px}
+  .sec-head h2{font-size:clamp(2rem,4vw,3rem);margin:14px 0}
+  .sec-head p{color:var(--muted);font-size:1.08rem}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px;transition:border-color .3s,transform .3s}
+  .feat:hover{border-color:rgba(62,230,180,.5);transform:translateY(-4px)}
+  .feat .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:rgba(62,230,180,.1);color:var(--accent);margin-bottom:20px}
+  .feat h3{font-size:1.3rem;margin-bottom:10px}
+  .feat p{color:var(--muted);font-size:.95rem}
+
+  /* HOW */
+  .how{background:var(--bg2);border-block:1px solid var(--line)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+  .step{padding:0 26px 0 0;position:relative}
+  .step::before{counter-increment:s;content:"0" counter(s);font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:.85rem;display:block;margin-bottom:16px}
+  .step .bar{height:2px;background:var(--line);margin-bottom:24px;position:relative;overflow:hidden}
+  .step .bar::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 1s}
+  .step.in .bar::after{transform:scaleX(1)}
+  .step h3{font-size:1.25rem;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:.93rem}
+
+  /* DASHBOARD */
+  .dash{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+  .dash-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .tabs{display:flex;gap:6px;background:var(--bg);border-radius:999px;padding:4px}
+  .tabs button{background:none;border:0;color:var(--muted);padding:8px 16px;border-radius:999px;font:inherit;font-size:.85rem;cursor:pointer}
+  .tabs button.on{background:var(--line);color:var(--text)}
+  .live{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(62,230,180,.7);animation:pulse 1.6s infinite}
+  @keyframes pulse{to{box-shadow:0 0 0 10px rgba(62,230,180,0)}}
+  .metric{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .metric small{color:var(--muted);font-size:.78rem}
+  .metric .v{font-family:"JetBrains Mono",monospace;font-size:1.8rem;margin:4px 0}
+  .metric .t{font-size:.78rem}
+  .up{color:var(--accent)}.warn{color:var(--amber)}
+  .chart-box{grid-column:1/4;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;height:280px;position:relative}
+  .chart-box canvas{width:100%;height:100%}
+  .ai-box{grid-column:4/5;background:linear-gradient(160deg,rgba(62,230,180,.12),var(--bg) 60%);border:1px solid rgba(62,230,180,.3);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .ai-box h4{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--accent);letter-spacing:.1em}
+  .ai-msg{margin-bottom:12px;font-size:.88rem;color:#cfe9e0;border-left:2px solid var(--accent);padding-left:10px}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:left}
+  .stat{border-top:1px solid var(--line);padding-top:22px}
+  .stat .n{font-family:Fraunces,serif;font-size:3rem;color:var(--text)}
+  .stat .n span{color:var(--accent)}
+  .stat p{color:var(--muted);font-size:.9rem}
+
+  /* PRIVACY */
+  .privacy{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .plist{list-style:none;display:grid;gap:16px}
+  .plist li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;gap:14px}
+  .plist li b{display:block;margin-bottom:2px}
+  .plist li span{color:var(--muted);font-size:.92rem}
+  .plist .k{color:var(--accent);font-family:"JetBrains Mono",monospace;font-size:.85rem;padding-top:2px}
+
+  /* FAQ */
+  .faq{max-width:800px}
+  .q{border-bottom:1px solid var(--line)}
+  .q button{width:100%;background:none;border:0;color:var(--text);font:inherit;font-size:1.08rem;font-weight:500;text-align:left;padding:24px 0;display:flex;justify-content:space-between;cursor:pointer;gap:20px}
+  .q button span{color:var(--accent);transition:transform .3s;font-size:1.4rem;line-height:1}
+  .q.open button span{transform:rotate(45deg)}
+  .q .a{max-height:0;overflow:hidden;transition:max-height .4s;color:var(--muted)}
+  .q .a p{padding-bottom:24px}
+
+  /* CTA */
+  .cta{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:70px 50px;text-align:center;position:relative;overflow:hidden}
+  .cta::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:300px;background:radial-gradient(closest-side,rgba(62,230,180,.18),transparent);pointer-events:none}
+  .cta h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:14px;position:relative}
+  .cta p{color:var(--muted);margin-bottom:30px;position:relative}
+  .mail-btn{position:relative;font-size:1.05rem;padding:16px 28px}
+
+  footer{padding:50px 0 40px;border-top:1px solid var(--line);margin-top:110px;color:var(--muted);font-size:.85rem}
+  .foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+  .disclaimer{margin-top:30px;font-size:.78rem;max-width:760px}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:960px){
+    .hero-grid,.privacy{grid-template-columns:1fr}
+    .watch-stage{margin-top:30px}
+    .features{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr;gap:40px}
+    .dash{grid-template-columns:1fr 1fr}
+    .chart-box,.ai-box{grid-column:1/-1}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .nav-links{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:20px 24px;gap:18px;border-bottom:1px solid var(--line)}
+    .nav-links.show{display:flex}
+    .burger{display:block}
+    .nav-cta{display:none}
+    .features,.steps{grid-template-columns:1fr}
+    .float-card{display:none}
+    .cta{padding:50px 24px}
+    section{padding:80px 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="logo" aria-label="AiWatcHealth home">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="5" y="3" width="18" height="22" rx="6" stroke="#3ee6b4" stroke-width="2"/><path d="M8 14h3l2-4 2 8 2-4h3" stroke="#ff6b5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Ai<b>Watc</b>Health</span>
+    </a>
+    <div class="nav-links" id="links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#demo">Live demo</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#join" class="btn btn-primary nav-cta">Join the beta</a>
+    <button class="burger" id="burger" aria-label="Open menu">☰</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <div class="eyebrow">AI health companion for your smartwatch</div>
+      <h1>Your watch sees the data.<br>Our AI sees <em>what it means.</em></h1>
+      <p class="lead">AiWatcHealth continuously reads your heart rate, sleep, activity and blood oxygen, learns what's normal for you, and tells you in plain words when something changes.</p>
+      <div class="hero-cta">
+        <a href="#join" class="btn btn-primary">Get early access →</a>
+        <a href="#demo" class="btn btn-ghost">See the live demo</a>
+      </div>
+      <div class="trust">
+        <span>Works with Apple Watch, Wear OS &amp; Fitbit</span>
+        <span>On-device processing</span>
+      </div>
+    </div>
+
+    <div class="watch-stage reveal">
+      <div class="watch">
+        <div class="strap"></div>
+        <div class="watch-body">
+          <div class="crown"></div>
+          <div class="screen">
+            <div class="scr-top"><span class="mono" id="clock">09:41</span><span>AiWatcHealth</span></div>
+            <div>
+              <div class="bpm"><span class="bpm-val" id="bpm">68</span><span class="bpm-unit"><span class="heart">♥</span> BPM</span></div>
+              <canvas id="ecg"></canvas>
+            </div>
+            <div class="scr-insight" id="insight">Resting heart rate is 4 bpm lower than last week. Nice recovery.</div>
+          </div>
+        </div>
+        <div class="strap"></div>
+      </div>
+      <div class="float-card fc1"><small style="color:var(--muted)">Sleep score</small><strong>86 <span style="color:var(--accent);font-size:.8rem">+7</span></strong></div>
+      <div class="float-card fc2"><small style="color:var(--muted)">SpO₂</small><strong>98%</strong></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Features</div>
+      <h2>From raw numbers to real understanding</h2>
+      <p>Smartwatches collect thousands of measurements a day. AiWatcHealth turns them into a few signals that actually matter.</p>
+    </div>
+    <div class="features">
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4l3-7 4 14 3-7h4"/></svg></div>
+        <h3>Continuous monitoring</h3>
+        <p>Heart rate, HRV, SpO₂, temperature, steps and sleep stages, tracked around the clock without you lifting a finger.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M11 6v5l3 2"/></svg></div>
+        <h3>Your personal baseline</h3>
+        <p>The AI learns your own normal over 14 days, so alerts are about you, not about population averages.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 2l9 16H2z"/><path d="M11 9v4M11 16v.5"/></svg></div>
+        <h3>Early anomaly alerts</h3>
+        <p>Unusual heart rhythm, rising resting heart rate or poor recovery? You get a calm, clear heads-up early.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h14v10H8l-4 4z"/></svg></div>
+        <h3>Plain-language insights</h3>
+        <p>Ask "Why am I tired today?" and get an answer grounded in your own sleep, stress and activity data.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="16" height="15" rx="2"/><path d="M3 9h16M8 2v4M14 2v4"/></svg></div>
+        <h3>Doctor-ready reports</h3>
+        <p>Export a clean PDF summary of trends and events to share with your physician before an appointment.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="8" r="3"/><circle cx="15" cy="8" r="3"/><path d="M2 19c0-3 2-5 5-5s5 2 5 5M10 19c0-3 2-5 5-5s5 2 5 5"/></svg></div>
+        <h3>Family circle</h3>
+        <p>Optionally let a loved one receive critical alerts, ideal for aging parents living on their own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>Four steps, zero effort</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="bar"></div><h3>Connect</h3><p>Pair your watch in under a minute through Apple Health, Health Connect or Fitbit.</p></div>
+      <div class="step reveal"><div class="bar"></div><h3>Learn</h3><p>For two weeks the AI builds your personal baseline across every metric.</p></div>
+      <div class="step reveal"><div class="bar"></div><h3>Watch</h3><p>Models run on your phone and compare each new reading to what's normal for you.</p></div>
+      <div class="step reveal"><div class="bar"></div><h3>Act</h3><p>Receive daily insights, early alerts and concrete suggestions you can act on.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Live demo</div>
+      <h2>See what AiWatcHealth sees</h2>
+      <p>A simulated dashboard with sample data. Switch metrics to explore how the AI reads your trends.</p>
+    </div>
+    <div class="dash reveal">
+      <div class="dash-top">
+        <div class="tabs" id="tabs">
+          <button class="on" data-m="hr">Heart rate</button>
+          <button data-m="sleep">Sleep</button>
+          <button data-m="spo2">SpO₂</button>
+          <button data-m="stress">Stress</button>
+        </div>
+        <div class="live"><i></i> Simulated live stream</div>
+      </div>
+      <div class="metric"><small>Current</small><div class="v" id="m1">72</div><div class="t up" id="m1t">Within your range</div></div>
+      <div class="metric"><small>7-day average</small><div class="v" id="m2">66</div><div class="t" id="m2t" style="color:var(--muted)">bpm resting</div></div>
+      <div class="metric"><small>Your baseline</small><div class="v" id="m3">64–70</div><div class="t" style="color:var(--muted)">learned over 14 days</div></div>
+      <div class="metric"><small>AI health score</small><div class="v" id="m4">88</div><div class="t up" id="m4t">▲ 3 vs last week</div></div>
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+      <div class="ai-box">
+        <h4>AI INSIGHTS</h4>
+        <div id="ai-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap stats">
+    <div class="stat reveal"><div class="n"><b data-count="24">0</b><span>/7</span></div><p>Passive monitoring, day and night</p></div>
+    <div class="stat reveal"><div class="n"><b data-count="12">0</b><span>+</span></div><p>Health signals analysed together</p></div>
+    <div class="stat reveal"><div class="n"><b data-count="14">0</b><span> days</span></div><p>To learn your personal baseline</p></div>
+    <div class="stat reveal"><div class="n"><b data-count="100">0</b><span>%</span></div><p>Of raw data processed on your device</p></div>
+  </div>
+</section>
+
+<section id="privacy" style="padding-top:0">
+  <div class="wrap privacy">
+    <div class="reveal">
+      <div class="eyebrow">Privacy by design</div>
+      <h2 style="font-size:clamp(2rem,4vw,3rem);margin:14px 0">Your health data stays yours.</h2>
+      <p style="color:var(--muted);font-size:1.08rem">Health data is the most personal data there is. AiWatcHealth was built so the AI comes to your data, not the other way around.</p>
+    </div>
+    <ul class="plist reveal">
+      <li><span class="k">01</span><div><b>On-device AI</b><span>Raw measurements are analysed on your phone and never uploaded.</span></div></li>
+      <li><span class="k">02</span><div><b>End-to-end encryption</b><span>Optional backups are encrypted with a key only you hold.</span></div></li>
+      <li><span class="k">03</span><div><b>No data selling. Ever.</b><span>No ads, no brokers, no third-party trackers.</span></div></li>
+      <li><span class="k">04</span><div><b>GDPR &amp; HIPAA-aligned</b><span>Export or delete everything in one tap.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow">FAQ</div><h2>Questions, answered</h2></div>
+    <div class="faq reveal">
+      <div class="q"><button>Which watches are supported?<span>+</span></button><div class="a"><p>Any watch that syncs with Apple Health, Google Health Connect or Fitbit, including Apple Watch, Galaxy Watch, Pixel Watch, Garmin (via Health Connect) and Fitbit devices.</p></div></div>
+      <div class="q"><button>Is AiWatcHealth a medical device?<span>+</span></button><div class="a"><p>No. AiWatcHealth is a wellness tool that helps you understand trends in your data. It does not diagnose or treat any condition. Always consult a healthcare professional about symptoms or concerns.</p></div></div>
+      <div class="q"><button>How accurate are the alerts?<span>+</span></button><div class="a"><p>Alerts are based on deviations from your personal baseline, which reduces false alarms compared with generic thresholds. Accuracy still depends on your watch's sensors and how consistently you wear it.</p></div></div>
+      <div class="q"><button>Does it drain my battery?<span>+</span></button><div class="a"><p>The models are lightweight and run in short batches on your phone, not on the watch. Typical impact is a few percent of phone battery per day.</p></div></div>
+      <div class="q"><button>How much does it cost?<span>+</span></button><div class="a"><p>The beta is free. Pricing for the full release will be announced to beta members first.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="join" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>Be among the first to try it</h2>
+      <p>Want to join the beta or learn more? Drop us a line, we read every message.</p>
+      <a class="btn btn-primary mail-btn" href="mailto:contact@aiwatchealth.com?subject=AiWatcHealth%20beta">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M2 5l7 5 7-5"/></svg>
+        contact@aiwatchealth.com
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a href="#top" class="logo"><span>Ai<b>Watc</b>Health</span></a>
+      <div style="display:flex;gap:26px;flex-wrap:wrap">
+        <a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="mailto:contact@aiwatchealth.com">Contact</a>
+      </div>
+      <div>© <span id="year"></span> AiWatcHealth. All rights reserved.</div>
+    </div>
+    <p class="disclaimer">AiWatcHealth is not a medical device and is not intended to diagnose, treat, cure or prevent any disease. Data shown in the demo is simulated. In an emergency, call your local emergency number.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  // Nav
+  const nav = $('#nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 20));
+  $('#burger').onclick = () => $('#links').classList.toggle('show');
+  $$('#links a').forEach(a => a.onclick = () => $('#links').classList.remove('show'));
+  $('#year').textContent = new Date().getFullYear();
+
+  // Reveal + counters
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(countUp);
+    io.unobserve(e.target);
+  }), {threshold: .15});
+  $$('.reveal').forEach(el => io.observe(el));
+  function countUp(el){
+    const end = +el.dataset.count, t0 = performance.now(), d = 1400;
+    const f = t => { const p = Math.min((t - t0) / d, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+
+  // Clock
+  const tick = () => { const d = new Date(); $('#clock').textContent = d.toTimeString().slice(0,5); };
+  tick(); setInterval(tick, 10000);
+
+  // Watch ECG
+  const ecg = $('#ecg'), ctx = ecg.getContext('2d');
+  const dpr = devicePixelRatio || 1;
+  function sizeEcg(){ ecg.width = ecg.clientWidth * dpr; ecg.height = ecg.clientHeight * dpr; }
+  sizeEcg(); addEventListener('resize', sizeEcg);
+  const pts = []; let phase = 0;
+  function ecgSample(p){
+    // simplified PQRST
+    if (p < .08) return Math.sin(p / .08 * Math.PI) * .12;
+    if (p < .14) return 0;
+    if (p < .16) return -.15;
+    if (p < .19) return 1;
+    if (p < .22) return -.3;
+    if (p < .34) return 0;
+    if (p < .46) return Math.sin((p - .34) / .12 * Math.PI) * .25;
+    return 0;
+  }
+  function drawEcg(){
+    const w = ecg.width, h = ecg.height;
+    phase += .018; if (phase > 1) phase -= 1;
+    pts.push(ecgSample(phase) + (Math.random() - .5) * .03);
+    while (pts.length > w / (2 * dpr)) pts.shift();
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#3ee6b4'; ctx.shadowColor = '#3ee6b4'; ctx.shadowBlur = 8 * dpr;
+    ctx.beginPath();
+    pts.forEach((v, i) => { const x = i * 2 * dpr, y = h * .65 - v * h * .55; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+    requestAnimationFrame(drawEcg);
+  }
+  drawEcg();
+
+  let bpm = 68;
+  setInterval(() => { bpm = Math.max(62, Math.min(76, bpm + Math.round((Math.random() - .5) * 3))); $('#bpm').textContent = bpm; }, 1500);
+
+  const insights = [
+    'Resting heart rate is 4 bpm lower than last week. Nice recovery.',
+    'You slept 52 min of deep sleep, above your average.',
+    'HRV dipped this morning. Consider a lighter workout today.',
+    'Blood oxygen stable at 97–99% overnight.',
+    'You\'ve been still for 58 min. A short walk could help.'
+  ];
+  let ii = 0; const ins = $('#insight');
+  setInterval(() => { ins.style.opacity = 0; setTimeout(() => { ii = (ii + 1) % insights.length; ins.textContent = insights[ii]; ins.style.opacity = 1; }, 400); }, 4500);
+
+  // Dashboard
+  const metrics = {
+    hr:    {unit:'bpm', base:[64,70], gen:i => 66 + Math.sin(i/4)*4 + (i>38&&i<44?14:0) + (Math.random()-.5)*3, cur:'72', avg:'66', avgT:'bpm resting', baseT:'64–70', score:'88', scoreT:'▲ 3 vs last week',
+            ai:['Spike at 14:20 matches your logged run: expected, no concern.','Resting HR trending down 6% over 30 days, a sign of improving fitness.']},
+    sleep: {unit:'h', base:[6.8,8], gen:i => 7.2 + Math.sin(i/6)*.6 + (Math.random()-.5)*.4, cur:'7h12', avg:'7h05', avgT:'per night', baseT:'6h50–8h', score:'84', scoreT:'▲ 5 vs last week',
+            ai:['Going to bed before 23:00 gives you 18% more deep sleep on average.','Weekend sleep debt detected: 1h20 to recover.']},
+    spo2:  {unit:'%', base:[95,99], gen:i => 97.5 + Math.sin(i/5)*.8 + (Math.random()-.5)*.6, cur:'98%', avg:'97%', avgT:'overnight', baseT:'95–99%', score:'92', scoreT:'Stable',
+            ai:['Overnight oxygen levels are consistently within your normal range.','No significant desaturation events detected this week.']},
+    stress:{unit:'', base:[20,45], gen:i => 32 + Math.sin(i/3)*10 + (i>20&&i<28?18:0) + (Math.random()-.5)*5, cur:'41', avg:'34', avgT:'stress index', baseT:'20–45', score:'76', scoreT:'▼ 4 vs last week', warn:true,
+            ai:['Stress peaks most Tuesdays around 10:00. Meeting-heavy day?','A 5-minute breathing break lowered your stress index by 22% last time.']}
+  };
+  const chart = $('#chart'), cx = chart.getContext('2d');
+  let current = 'hr', data = [], target = [], anim = 1;
+  function build(m){ return Array.from({length:60}, (_, i) => metrics[m].gen(i)); }
+  function sizeChart(){ chart.width = chart.clientWidth * dpr; chart.height = chart.clientHeight * dpr; }
+  sizeChart(); addEventListener('resize', () => { sizeChart(); drawChart(); });
+
+  function drawChart(){
+    const w = chart.width, h = chart.height, m = metrics[current], pad = 30 * dpr;
+    const vals = data.map((v, i) => v + (target[i] - v) * anim);
+    const lo = Math.min(...vals, m.base[0]) , hi = Math.max(...vals, m.base[1]);
+    const range = (hi - lo) || 1, mn = lo - range * .15, mx = hi + range * .15;
+    const X = i => pad + i / (vals.length - 1) * (w - pad * 1.4), Y = v => h - pad - (v - mn) / (mx - mn) * (h - pad * 1.8);
+    cx.clearRect(0, 0, w, h);
+    // grid
+    cx.strokeStyle = '#1e2a33'; cx.lineWidth = 1;
+    for (let g = 0; g < 4; g++){ const y = pad * .8 + g * (h - pad * 1.8) / 3; cx.beginPath(); cx.moveTo(pad, y); cx.lineTo(w - pad * .4, y); cx.stroke(); }
+    // baseline band
+    cx.fillStyle = 'rgba(62,230,180,.07)';
+    cx.fillRect(pad, Y(m.base[1]), w - pad * 1.4, Y(m.base[0]) - Y(m.base[1]));
+    cx.fillStyle = '#5b6b77'; cx.font = `${11*dpr}px Inter`; cx.fillText('Your baseline', pad + 4*dpr, Y(m.base[1]) - 6*dpr);
+    // area
+    const grad = cx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, m.warn ? 'rgba(255,198,92,.25)' : 'rgba(62,230,180,.25)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.beginPath(); vals.forEach((v, i) => i ? cx.lineTo(X(i), Y(v)) : cx.moveTo(X(i), Y(v)));
+    cx.lineTo(X(vals.length - 1), h - pad); cx.lineTo(X(0), h - pad); cx.closePath(); cx.fillStyle = grad; cx.fill();
+    // line
+    cx.beginPath(); vals.forEach((v, i) => i ? cx.lineTo(X(i), Y(v)) : cx.moveTo(X(i), Y(v)));
+    cx.strokeStyle = m.warn ? '#ffc65c' : '#3ee6b4'; cx.lineWidth = 2 * dpr; cx.stroke();
+    // last point
+    const lv = vals[vals.length - 1]; cx.beginPath(); cx.arc(X(vals.length - 1), Y(lv), 4 * dpr, 0, 7); cx.fillStyle = '#fff'; cx.fill();
+    // x labels
+    cx.fillStyle = '#5b6b77'; ['-24h','-18h','-12h','-6h','now'].forEach((t, k) => cx.fillText(t, pad + k * (w - pad * 1.4) / 4 - (k === 4 ? 20*dpr : 0), h - 8 * dpr));
+  }
+  function setMetric(m){
+    current = m; const d = metrics[m];
+    data = target.length ? target.slice() : build(m); target = build(m); anim = 0;
+    $('#m1').textContent = d.cur; $('#m2').textContent = d.avg; $('#m2t').textContent = d.avgT;
+    $('#m3').textContent = d.baseT; $('#m4').textContent = d.score;
+    $('#m4t').textContent = d.scoreT; $('#m4t').className = 't ' + (d.warn ? 'warn' : 'up');
+    $('#m1t').textContent = d.warn ? 'Slightly elevated' : 'Within your range'; $('#m1t').className = 't ' + (d.warn ? 'warn' : 'up');
+    $('#ai-list').innerHTML = d.ai.map(t => `<p class="ai-msg">${t}</p>`).join('');
+    const step = () => { anim = Math.min(anim + .06, 1); drawChart(); if (anim < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  $$('#tabs button').forEach(b => b.onclick = () => { $$('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on'); setMetric(b.dataset.m); });
+  setMetric('hr');
+  // live stream
+  let tIdx = 60;
+  setInterval(() => { target.shift(); target.push(metrics[current].gen(tIdx++)); data = target.slice(); anim = 1; drawChart(); }, 2000);
+
+  // FAQ
+  $$('.q button').forEach(b => b.onclick = () => {
+    const q = b.parentElement, a = q.querySelector('.a'), open = q.classList.toggle('open');
+    a.style.maxHeight = open ? a.scrollHeight + 'px' : 0;
+  });
+
+})();
+</script>
+</body>
+</html>
